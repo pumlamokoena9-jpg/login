@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<head>
+  <title>Booking App with Date Picker</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      padding: 20px;
+      background-color: rgb(19, 20, 20);
+      background-position: center;
+      background-image: url(IMG-20251001-WA0024.jpg);
+    }
+    .container {
+      width: 420px;
+      margin: 40px auto;
+      background: rgb(95, 83, 83);
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 15px;
+      color: #f6f8fa;
+    }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    #rooms {
+      display: none;
+    }
+    .room-card {
+      background: #f9f9f9;
+      margin: 15px 0;
+      border-radius: 10px;
+      padding: 15px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .room-info h3 {
+      margin: 0;
+      color: #333;
+    }
+    .room-info p {
+      margin: 5px 0;
+      font-size: 14px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+ 
+<!-- Registration -->
+<div class="container" id="registerDiv">
+  <h2>Register</h2>
+  <input type="text" id="regUsername" placeholder="Enter Username" required>
+  <input type="text" id="regID" placeholder="Enter ID" required>
+  <input type="password" id="regPassword" placeholder="Enter Password" required>
+  <button onclick="register()">Register</button>
+</div>
+
+<!-- Login -->
+<div class="container" id="loginDiv" style="display:none;">
+  <h2>Login</h2>
+  <input type="text" id="loginUsername" placeholder="Enter Username" required>
+  <input type="password" id="loginPassword" placeholder="Enter Password" required>
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- Rooms -->
+<div class="container" id="rooms">
+  <h2>Choose a Room</h2>
+
+  <div class="room-card">
+    <div class="room-info">
+      <h3>Room 101</h3>
+      <p>Price: R50/night</p>
+      <label>Bedding:</label>
+      <select id="room101">
+        <option value="single">Single Bed</option>
+        <option value="double">Double Bed</option>
+      </select>
+      <label>Check-in:</label>
+      <input type="date" id="checkin101">
+      <label>Check-out:</label>
+      <input type="date" id="checkout101">
+      <button onclick="bookRoom('Room 101','room101','checkin101','checkout101',50)">Book Now</button>
+    </div>
+  </div>
+
+  <div class="room-card">
+    <div class="room-info">
+      <h3>Room 102</h3>
+      <p>Price: R70/night</p>
+      <label>Bedding:</label>
+      <select id="room102">
+        <option value="single">Single Bed</option>
+        <option value="double">Double Bed</option>
+      </select>
+      <label>Check-in:</label>
+      <input type="date" id="checkin102">
+      <label>Check-out:</label>
+      <input type="date" id="checkout102">
+      <button onclick="bookRoom('Room 102','room102','checkin102','checkout102',70)">Book Now</button>
+    </div>
+  </div>
+
+  <div class="room-card">
+    <div class="room-info">
+      <h3>Room 103</h3>
+      <p>Price: R100/night</p>
+      <label>Bedding:</label>
+      <select id="room103">
+        <option value="single">Single Bed</option>
+        <option value="double">Double Bed</option>
+      </select>
+      <label>Check-in:</label>
+      <input type="date" id="checkin103">
+      <label>Check-out:</label>
+      <input type="date" id="checkout103">
+      <button onclick="bookRoom('Room 103','room103','checkin103','checkout103',100)">Book Now</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Registration
+  function register() {
+    let username = document.getElementById("regUsername").value;
+    let id = document.getElementById("regID").value;
+    let password = document.getElementById("regPassword").value;
+
+    if (username && id && password) {
+      localStorage.setItem("username", username);
+      localStorage.setItem("id", id);
+      localStorage.setItem("password", password);
+      alert("Registration successful! Please login.");
+      document.getElementById("registerDiv").style.display = "none";
+      document.getElementById("loginDiv").style.display = "block";
+    } else {
+      alert("Please fill all fields.");
+    }
+  }
+
+  // Login
+  function login() {
+    let username = document.getElementById("loginUsername").value;
+    let password = document.getElementById("loginPassword").value;
+
+    let storedUsername = localStorage.getItem("username");
+    let storedPassword = localStorage.getItem("password");
+
+    if (username === storedUsername && password === storedPassword) {
+      alert("Login successful!");
+      document.getElementById("loginDiv").style.display = "none";
+      document.getElementById("rooms").style.display = "block";
+    } else {
+      alert("Invalid username or password!");
+    }
+  }
+
+  // Booking with date picker
+  function bookRoom(roomName, selectId, checkinId, checkoutId, price) {
+    let bedType = document.getElementById(selectId).value;
+    let checkin = document.getElementById(checkinId).value;
+    let checkout = document.getElementById(checkoutId).value;
+
+    if (!checkin || !checkout) {
+      alert("Please select both check-in and check-out dates.");
+      return;
+    }
+
+    let checkinDate = new Date(checkin);
+    let checkoutDate = new Date(checkout);
+    let timeDiff = checkoutDate - checkinDate;
+    let nights = timeDiff / (1000 * 3600 * 24);
+
+    if (nights <= 0) {
+      alert("Check-out date must be after check-in date.");
+      return;
+    }
+
+    let total = nights * price;
+
+    alert(`✅ Booking Confirmed!
+Room: ${roomName}
+Bedding: ${bedType}
+Check-in: ${checkin}
+Check-out: ${checkout}
+Nights: {nights}
+Total Price: $R{total}`);
+  }
+</script>
+
+</body>
+</html>
+
